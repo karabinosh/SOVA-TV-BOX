@@ -14,7 +14,9 @@ jobs:
     steps:
       - name: Download and verify APK
         run: |
-          curl -fL --retry 3 --max-time 240 "https://tmpfiles.org/dl/1798723468.d1b9423a41d5bd99/wSeCAUXK16dk/sova-tv-box-1.5.3.apk" -o SOVA-TV-BOX-1.5.3.apk
+          DOWNLOAD_URL=$(curl -fsSL "https://tmpfiles.org/wSeCAUXK16dk/sova-tv-box-1.5.3.apk" | sed -n 's/.*<a class="download" href="\([^"]*\)".*/\1/p' | head -n 1)
+          test -n "$DOWNLOAD_URL"
+          curl -fL --retry 3 --max-time 240 "$DOWNLOAD_URL" -o SOVA-TV-BOX-1.5.3.apk
           test "$(stat -c %s SOVA-TV-BOX-1.5.3.apk)" = "40516759"
           echo "e084310074725b718a1d0ecc6fd52b0eb341dea204536e3862116eb898395ede  SOVA-TV-BOX-1.5.3.apk" | sha256sum -c -
       - name: Create GitHub release
