@@ -20,7 +20,7 @@ jobs:
           test "$(stat -c %s SOVA-TV-BOX-1.5.3.apk)" = "40516759"
           echo "e084310074725b718a1d0ecc6fd52b0eb341dea204536e3862116eb898395ede  SOVA-TV-BOX-1.5.3.apk" | sha256sum -c -
       - name: Create GitHub release
-        run: gh release create 1.5.3 SOVA-TV-BOX-1.5.3.apk --title "SOVA TV BOX 1.5.3" --notes "$RELEASE_NOTES" --latest
+        run: gh release create 1.5.3 SOVA-TV-BOX-1.5.3.apk --repo karabinosh/SOVA-TV-BOX --title "SOVA TV BOX 1.5.3" --notes "$RELEASE_NOTES" --latest
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_NOTES: |
