@@ -1,0 +1,34 @@
+name: Publish SOVA TV BOX 1.5.3
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-sova-1.5.3.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify APK
+        run: |
+          curl -fL --retry 3 --max-time 240 "https://tmpfiles.org/dl/1798723468.d1b9423a41d5bd99/wSeCAUXK16dk/sova-tv-box-1.5.3.apk" -o SOVA-TV-BOX-1.5.3.apk
+          test "$(stat -c %s SOVA-TV-BOX-1.5.3.apk)" = "40516759"
+          echo "e084310074725b718a1d0ecc6fd52b0eb341dea204536e3862116eb898395ede  SOVA-TV-BOX-1.5.3.apk" | sha256sum -c -
+      - name: Create GitHub release
+        run: gh release create 1.5.3 SOVA-TV-BOX-1.5.3.apk --title "SOVA TV BOX 1.5.3" --notes "$RELEASE_NOTES" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: |
+            SOVA TV BOX 1.5.3 для Android TV.
+
+            - Название и логотип SOVA TV BOX.
+            - На экране активации отображается только пятисимвольный код.
+            - Автоматическая проверка обновлений через GitHub Releases.
+            - Перед установкой проверяются размер, SHA-256, пакет, версия и цифровая подпись APK.
+            - Обновление скачивается автоматически, после чего открывается системный установщик Android.
+            - Сетевые адреса kino.watch, активация, каталог и плеер сохранены.
+
+            SHA-256 APK: e084310074725b718a1d0ecc6fd52b0eb341dea204536e3862116eb898395ede
