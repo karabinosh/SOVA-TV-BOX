@@ -1,0 +1,36 @@
+name: Publish SOVA TV BOX 1.5.4
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-sova-1.5.4.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify APK
+        run: |
+          DOWNLOAD_URL=$(curl -fsSL "https://tmpfiles.org/wTe6AezM6cBl/sova-tv-box-1.5.4.apk" | sed -n 's/.*<a class="download" href="\([^"]*\)".*/\1/p' | head -n 1)
+          test -n "$DOWNLOAD_URL"
+          curl -fL --retry 3 --max-time 240 "$DOWNLOAD_URL" -o SOVA-TV-BOX-1.5.4.apk
+          test "$(stat -c %s SOVA-TV-BOX-1.5.4.apk)" = "39468183"
+          echo "7ada6fd1c8568a7c279e0a5198addc12e696ca34cd76d79b1e923c20a785c1fc  SOVA-TV-BOX-1.5.4.apk" | sha256sum -c -
+      - name: Create GitHub release
+        run: gh release create 1.5.4 SOVA-TV-BOX-1.5.4.apk --repo karabinosh/SOVA-TV-BOX --title "SOVA TV BOX 1.5.4" --notes "$RELEASE_NOTES" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: |
+            SOVA TV BOX 1.5.4 для Android TV.
+
+            - Новый логотип SOVA KINOPUB на стартовом экране и значок приложения.
+            - Надпись SOVA KINOPUB в шапке интерфейса и ТВ-баннере 16:9.
+            - Название SOVA TV BOX, пакет, функциональность и сетевые адреса kino.watch сохранены.
+            - На экране активации отображается только пятисимвольный код.
+            - Автоматическая проверка обновлений через GitHub Releases.
+            - Перед установкой проверяются размер, SHA-256, пакет, версия и цифровая подпись APK.
+
+            SHA-256 APK: 7ada6fd1c8568a7c279e0a5198addc12e696ca34cd76d79b1e923c20a785c1fc
